@@ -549,7 +549,8 @@ def write_cluster_config(
         region: clouds.Region,
         zones: Optional[List[clouds.Zone]] = None,
         dryrun: bool = False,
-        keep_launch_fields_in_existing_config: bool = True) -> Dict[str, str]:
+        keep_launch_fields_in_existing_config: bool = True,
+        task_env_vars: Optional[Dict[str, str]] = None) -> Dict[str, str]:
     """Fills in cluster configuration templates and writes them out.
 
     Returns:
@@ -598,6 +599,10 @@ def write_cluster_config(
             cluster_name,
             cluster_name_on_cloud,
         ), region, zones, num_nodes, dryrun)
+    
+    # Add environment variables to resources_vars for RunPod
+    if task_env_vars and str(to_provision.cloud).lower() == 'runpod':
+        resources_vars['env_vars'] = task_env_vars
     config_dict = {}
 
     specific_reservations = set(

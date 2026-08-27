@@ -1316,6 +1316,7 @@ class RetryingVmProvisioner(object):
 
     def _retry_zones(
         self,
+        task: task_lib.Task,
         to_provision: resources_lib.Resources,
         num_nodes: int,
         requested_resources: Set[resources_lib.Resources],
@@ -1432,7 +1433,8 @@ class RetryingVmProvisioner(object):
                     region=region,
                     zones=zones,
                     dryrun=dryrun,
-                    keep_launch_fields_in_existing_config=cluster_exists)
+                    keep_launch_fields_in_existing_config=cluster_exists,
+                    task_env_vars=task.envs_and_secrets)
             except exceptions.ResourcesUnavailableError as e:
                 # Failed due to catalog issue, e.g. image not found, or
                 # GPUs are requested in a Kubernetes cluster but the cluster
@@ -2071,6 +2073,7 @@ class RetryingVmProvisioner(object):
                     to_provision, requested_features)
 
                 config_dict = self._retry_zones(
+                    task,
                     to_provision,
                     num_nodes,
                     requested_resources=set(task.resources),
